@@ -53,7 +53,7 @@ jobs:
           fetch-depth: 0
 
       - name: init / install terraform with tfenv
-        uses: francesco2323/ci-workflows/.github/actions/terraform-install@0000000000000000000000000000000000000000 # TODO pin SHA of v1.0.0
+        uses: francesco2323/ci-workflows/.github/actions/terraform-install@f2d755610b5ab14dfd226fadfc4ef3f964029b46 # v1.0.0 (action content identical)
         with:
           path: ${{ matrix.path }}
           tfenv_version: ${{ inputs.tfenv_version }}
