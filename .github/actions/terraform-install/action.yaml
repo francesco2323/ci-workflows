@@ -1,0 +1,44 @@
+name: 'Install Terraform'
+description: 'Installs a specific version of Terraform using tfenv'
+
+inputs:
+  tfenv_version:
+    description: "tfenv version to download"
+    default: "3.0.0"
+    required: false
+  tfenv_package_checksum:
+    description: "tfenv package signature for verification"
+    default: "463132e45a211fa3faf85e62fdfaa9bb746343ff1954ccbad91cae743df3b648"
+    required: false
+  path:
+    description: "The path to Terraform directory"
+    default: terraform
+    required: false
+
+runs:
+  using: 'composite'
+  steps:
+    - name: init / install tfenv
+      working-directory: ${{ inputs.path }}
+      shell: bash
+      env:
+        VERSION: ${{ inputs.tfenv_version }}
+      run: |
+        curl -LO "https://github.com/tfutils/tfenv/archive/refs/tags/v$VERSION.tar.gz"
+
+        HASH=$(shasum -a 256 "v$VERSION.tar.gz" 2>/dev/null) || exit 1
+        CHECKSUM_GENERATED=$(echo "${HASH}" | cut -d ' ' -f 1)
+        if [ "${{ inputs.tfenv_package_checksum}}" != "${CHECKSUM_GENERATED}" ]; then
+          echo "checksum for '$TARGET' is not matched"
+          exit 1
+        fi
+
+        tar -xzf v$VERSION.tar.gz
+        chmod +x tfenv-$VERSION/bin/*
+        echo "$(pwd)/tfenv-$VERSION/bin/" >> $GITHUB_PATH
+    - name: init / install terraform with tfenv
+      working-directory: ${{ inputs.path }}
+      shell: bash
+      run: |
+        tfenv install
+        terraform --version

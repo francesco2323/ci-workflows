@@ -1,0 +1,18 @@
+name: 'Get Workflow file name'
+description: 'Finds the Workflow file name which can be used to fetch artifacts'
+
+outputs:
+  filename:
+    description: 'Workflow File Name'
+    value: ${{ steps.workflow.outputs.filename }}
+
+runs:
+  using: 'composite'
+  steps:
+  - name: Determine Terraform mode
+    id: workflow
+    shell: bash
+    run: |
+      wf_ref=${{ github.workflow_ref }}
+      wf_filename=$(basename "${wf_ref%@*}")
+      echo "filename=$wf_filename" >> "$GITHUB_OUTPUT"

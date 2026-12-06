@@ -1,0 +1,36 @@
+name: 'Determine Terraform Mode'
+description: 'Determines the Terraform mode based on the provided conditions'
+
+outputs:
+  terraform_mode:
+    description: 'The determined Terraform mode'
+    value: ${{ steps.determine-mode.outputs.terraform_mode }}
+
+runs:
+  using: 'composite'
+  steps:
+  - name: Determine Terraform mode
+    id: determine-mode
+    shell: bash
+    run: |
+      echo "${{ github.event.issue.pull_request }}"
+      if [ "${{ github.event_name }}" == 'pull_request' ] && [ "${{ github.base_ref }}" == "${{ github.event.repository.default_branch }}" ]; then
+        if [ "${{ github.event.pull_request.state }}" == 'open' ]; then
+          mode="plan"
+        elif [ "${{ github.event.pull_request.merged }}" == true ]; then
+          mode="apply"
+        elif [ "${{ github.event.pull_request.merged }}" == false ]; then
+          echo "Pull Request closed without being merged"
+          mode="none"
+        else
+          echo "Could not determine the Terraform mode for this Pull Request"
+          mode="none"
+        fi
+      elif { [ "${{ github.event_name }}" == 'workflow_dispatch' ] || [ "${{ github.event_name }}" == 'schedule' ]; } && [ "${{ github.ref_name }}" == "${{ github.event.repository.default_branch }}" ]; then
+        mode="refresh"
+      elif [ "${{ github.event_name }}" == 'issue_comment' ] && [ "${{ github.event.issue.pull_request }}" != '' ] && [ "${{ github.event.comment.body }}" == '/terraform plan' ]; then
+        mode="plan"
+      else
+        mode="none"
+      fi
+      echo "terraform_mode=$mode" >> "$GITHUB_OUTPUT"
